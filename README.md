@@ -67,8 +67,19 @@ video_time = sources[source].kickoffs[period] + clip_time
 | `home`, `away` | Team names |
 | `period_duration` | Nominal minutes per period (e.g. `45`) |
 | `observed` | `"home"` or `"away"`: the team the analysis is about, when there is one. Tools that think in terms of observed/opponent map it to `team` |
+| `kits` | Shirts worn in this match: `{"home": {...}, "away": {...}}` (see below) |
 
 All fields are optional.
+
+Each kit has `name` (as people say it, e.g. `"blue-red"`; descriptions such as "white shirts" refer to it),
+`colors` (1 to 3 hex colours, the most visible first), an optional `pattern` (`"solid"`, `"stripes"`,
+`"hoops"`, `"halves"`, `"other"`) and an optional `goalkeeper` with the same fields:
+
+```json
+"kits": {"home": {"name": "blue-red", "colors": ["#1f3f8f", "#c8102e"], "pattern": "stripes",
+                  "goalkeeper": {"name": "green", "colors": ["#2e8b57"]}},
+         "away": {"name": "white", "colors": ["#ffffff"]}}
+```
 
 ## `sources`
 
@@ -84,6 +95,13 @@ All fields are optional.
 | `ends` | no | End position of each period in this video (final whistle, added time included), in seconds, same keys as `kickoffs`. `ends[p] > kickoffs[p]` when both are present |
 | `title` | no | Human-readable label |
 | `match` | no | Match information for the clips of this source, same fields as [`match`](#match). Used in files with clips from several matches |
+| `main` | no | `true` for the main recording of its match: the one screen cells and descriptions refer to. At most one per match |
+| `view` | no | Kind of shot: `"broadcast"`, `"tactical"`, `"behind_goal"`, `"other"` |
+| `attack` | no | For each period, the side of the screen the **home** team attacks in this video: `{"1": "right", "2": "left"}`. Missing when unknown or meaningless (e.g. behind the goal) |
+
+`attack` belongs to the recording, not to the match: another camera of the same match can show the teams
+attacking the other way. With `attack` and `match.observed` a tool knows who attacks where in every period
+and can turn a cell seen on the screen into the team's cell (`origin`) without guessing.
 
 `ends` is for tools that work on whole periods, for example cutting the
 halves out of a full match recording or skipping the half-time break.
