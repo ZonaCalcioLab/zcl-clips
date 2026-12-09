@@ -69,6 +69,9 @@
         }
       }
     },
+    "overlay": {
+      "$ref": "#/$defs/overlay"
+    },
     "sources": {
       "type": "array",
       "items": {
@@ -90,6 +93,9 @@
           },
           "match": {
             "$ref": "#/properties/match"
+          },
+          "overlay": {
+            "$ref": "#/$defs/overlay"
           },
           "main": {
             "type": "boolean"
@@ -214,6 +220,24 @@
           "description": {
             "type": "string"
           },
+          "caption": {
+            "type": "object",
+            "required": [
+              "title"
+            ],
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "subtitle": {
+                "type": "string"
+              }
+            }
+          },
+          "overlay": {
+            "$ref": "#/$defs/overlay"
+          },
           "favorite": {
             "type": "boolean"
           },
@@ -332,6 +356,61 @@
         },
         "goalkeeper": {
           "$ref": "#/$defs/kit"
+        }
+      }
+    },
+    "overlay": {
+      "type": "object",
+      "properties": {
+        "logos": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/logo"
+          }
+        },
+        "caption_style": {
+          "type": "object",
+          "properties": {
+            "accent": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "background": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            }
+          }
+        }
+      }
+    },
+    "logo": {
+      "type": "object",
+      "required": [
+        "image",
+        "position"
+      ],
+      "properties": {
+        "image": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "position": {
+          "enum": [
+            "top_left",
+            "top_right",
+            "bottom_left",
+            "bottom_right"
+          ]
+        },
+        "size": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
         }
       }
     }

@@ -23,6 +23,7 @@ video analysis tool without a dedicated importer for every pair of tools.
   "version": 1,
   "generator": {"name": "PlayTrace", "version": "1.4.0"},
   "match": {...},
+  "overlay": {...},
   "sources": [...],
   "clips": [...]
 }
@@ -34,6 +35,7 @@ video analysis tool without a dedicated importer for every pair of tools.
 | `version` | yes | Integer, the format version (see [Versioning](#versioning)) |
 | `generator` | no | Tool that wrote the file: `name`, `version` |
 | `match` | no | Match information |
+| `overlay` | no | Logos drawn over the video, see [Overlays](#overlays) |
 | `sources` | yes | Videos (or the live recording) the clips refer to, may be empty |
 | `clips` | yes | Tagged moments, in the order they should be shown |
 
@@ -98,6 +100,7 @@ Each kit has `name` (as people say it, e.g. `"blue-red"`; descriptions such as "
 | `main` | no | `true` for the main recording of its match: the one screen cells and descriptions refer to. At most one per match |
 | `view` | no | Kind of shot: `"broadcast"`, `"tactical"`, `"behind_goal"`, `"other"` |
 | `attack` | no | For each period, the side of the screen the **home** team attacks in this video: `{"1": "right", "2": "left"}`. Missing when unknown or meaningless (e.g. behind the goal) |
+| `overlay` | no | Overlay for the clips of this source, replaces the file-level `overlay`, see [Overlays](#overlays) |
 
 `attack` belongs to the recording, not to the match: another camera of the same match can show the teams
 attacking the other way. With `attack` and `match.observed` a tool knows who attacks where in every period
@@ -138,6 +141,8 @@ Each clip is either an **instant** or a **section**:
 | `name` | no | Free name, used for example as the output file name |
 | `note` | no | Free text: the analyst's comment |
 | `description` | no | What happens in the clip, as a sentence (e.g. "White shirts: throw-in and long ball to the far post"). Distinct from `name` (short title) and `note` (comment) |
+| `caption` | no | Text shown over the video while the clip plays, see [Overlays](#overlays) |
+| `overlay` | no | Overlay for this clip only, see [Overlays](#overlays) |
 | `favorite` | no | `true` when the clip is marked as a favourite. Missing means not a favourite |
 | `restart` | no | Restart the clip starts from: `"kick_off"`, `"goal_kick"`, `"throw_in"`, `"free_kick"`, `"corner"`, `"penalty"`. Tools show their own translated labels |
 | `origin` | no | Pitch cell where the action starts, see [Pitch cells](#pitch-cells) |
@@ -213,6 +218,51 @@ other tools can ignore them and still write them back unchanged:
 A tool must keep `extra` entries it does not know when it rewrites a file.
 It should also keep clip fields it does not know (fields added by later versions
 of this specification, such as `uid`).
+
+## Overlays
+
+A file and the YouTube link are enough to share clips with players: a viewer plays
+each clip and draws logos and a caption over the video at playback time, with no
+video editing.
+
+```json
+"overlay": {
+  "logos": [
+    {"image": "https://example.org/logos/our-team.png", "position": "top_right", "size": 0.15},
+    {"image": "https://example.org/logos/opponent.png", "position": "bottom_left", "size": 0.12, "opacity": 0.9}
+  ],
+  "caption_style": {"accent": "#3a7bd5", "background": "#111827"}
+}
+```
+
+| Field | Description |
+|---|---|
+| `logos` | List of logos. Each has `image` (required, absolute `https` URL of a PNG, SVG or WebP image), `position` (required: `"top_left"`, `"top_right"`, `"bottom_left"`, `"bottom_right"`), `size` (height as a fraction of the video height, default `0.15`) and `opacity` (`0`-`1`, default `1`) |
+| `caption_style` | Colours of the caption box: `accent` and `background`, as `#rrggbb` |
+
+`overlay` can appear at the top level of the file, in a source and in a clip. The
+most specific one is used, whole: a clip's `overlay` replaces the source's, which
+replaces the file's. `"overlay": {"logos": []}` hides the logos for that clip.
+
+A clip's `caption` is the short text players see at the bottom of the video while
+the clip plays:
+
+```json
+"caption": {"title": "Palle inattive contro – Calci d'angolo", "subtitle": "Defensive set pieces – Corner kicks"}
+```
+
+`title` is required, `subtitle` (e.g. a translation) is optional.
+
+- Overlays are for display only: a tool that does not draw them ignores them, and
+  must still write them back unchanged when it rewrites the file.
+- `image` is always an absolute `https` URL: no local paths, no relative paths, no
+  `data:` URIs, so the file stays small and works on every device.
+- Positions refer to the video frame; a viewer keeps logos clear of its own
+  controls.
+- `caption` is not `description`: `description` tells analysts what happens,
+  `caption` is the on-screen title for players.
+
+See [`examples/overlay-for-players.zclclips.json`](examples/overlay-for-players.zclclips.json).
 
 ## Versioning
 
